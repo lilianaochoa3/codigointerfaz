@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Escaneo QR - Almacén</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏭 Sistema de Escaneo QR - Almacén</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Escaneos:</span>
+                    <span class="stat-value" id="totalScans">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Scanner Section -->
+        <section class="scanner-section">
+            <div class="scanner-container">
+                <h2>📷 Escanear Producto</h2>
+                <div class="video-wrapper">
+                    <video id="video" autoplay></video>
+                    <div class="scanner-overlay"></div>
+                </div>
+                <div class="scanner-controls">
+                    <button id="startScanBtn" class="btn btn-primary">Iniciar Escáner</button>
+                    <button id="stopScanBtn" class="btn btn-secondary" disabled>Detener Escáner</button>
+                </div>
+                <div id="scannerStatus" class="status-message"></div>
+                <div class="camera-instructions">
+                    <p><strong>⚠️ Importante:</strong> Al hacer clic en "Iniciar Escáner", tu navegador te pedirá permiso para usar la cámara.</p>
+                    <p>👉 Asegúrate de hacer clic en <strong>"Permitir"</strong> cuando aparezca la solicitud.</p>
+                </div>
+            </div>
+
+            <!-- Product Info Card -->
+            <div class="product-card" id="productCard" style="display: none;">
+                <h2>📦 Información del Producto</h2>
+                <div class="product-details">
+                    <div class="detail-row">
+                        <span class="detail-label">ID:</span>
+                        <span class="detail-value" id="productId"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Descripción:</span>
+                        <span class="detail-value" id="productDesc"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Número de Parte:</span>
+                        <span class="detail-value" id="productPartNumber"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Cliente:</span>
+                        <span class="detail-value" id="productClient"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Proveedor:</span>
+                        <span class="detail-value" id="productProvider"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Estiba:</span>
+                        <span class="detail-value" id="productStiba"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Cantidad por Estiba:</span>
+                        <span class="detail-value" id="productQuantity"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Hora de Escaneo:</span>
+                        <span class="detail-value" id="scanTime"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pending Materials Section -->
+        <section class="dispatch-section">
+            <div class="dispatch-header">
+                <h2>📦 Material pendiente de asignar ubicación</h2>
+                <button id="refreshPendingBtn" class="btn btn-secondary">🔄 Actualizar</button>
+            </div>
+            <p style="margin-bottom: 10px; font-size: 14px; color: #64748b;">
+                Aquí se muestran todos los QR registrados que aún no tienen ubicación asignada en el Almacén 2.
+            </p>
+            <div class="table-wrapper">
+                <table id="pendingTable">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>ID Escaneo</th>
+                            <th>ID Producto</th>
+                            <th>Descripción</th>
+                            <th>Número de Parte</th>
+                            <th>Cliente</th>
+                            <th>Fecha Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingBody">
+                        <tr>
+                            <td colspan="7" class="empty-message">No hay material pendiente de asignar ubicación</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 10px;">
+                <button id="assignLocationsBtn" class="btn btn-primary">Asignar ubicaciones seleccionadas</button>
+            </div>
+        </section>
+
+        <!-- Warehouse Layout Section (Sección 1 y 2 del Almacén 2) -->
+        <section class="dispatch-section">
+            <div class="dispatch-header">
+                <h2>📍 Ubicaciones Almacén 2 (Sección 1 y Sección 2)</h2>
+                <button id="refreshLayoutBtn" class="btn btn-secondary">🔄 Actualizar</button>
+            </div>
+            <p style="margin-bottom: 10px; font-size: 14px; color: #64748b;">
+                Selecciona una o varias celdas libres para asignarlas a los escaneos pendientes seleccionados.
+            </p>
+            <div class="warehouse-layout">
+                <div class="warehouse-section">
+                    <h3>Sección 1 (Tabla 1)</h3>
+                    <div id="section1Layout" class="warehouse-table-wrapper"></div>
+                </div>
+                <div class="warehouse-section">
+                    <h3>Sección 2 (Tabla 2)</h3>
+                    <div id="section2Layout" class="warehouse-table-wrapper"></div>
+                </div>
+            </div>
+            <div id="selectedLocationInfo" class="selected-location-info" style="display:none;"></div>
+        </section>
+
+        <!-- Dispatch Section (Almacén 2) -->
+        <section class="dispatch-section">
+            <div class="dispatch-header">
+                <h2>🚚 Despacho de Almacén 2 (FIFO)</h2>
+                <button id="refreshWarehouse2Btn" class="btn btn-secondary">🔄 Actualizar</button>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchWarehouse2" placeholder="Buscar por ID, Descripción, Número de Parte, Cliente..." class="search-input">
+            </div>
+            <div class="table-wrapper">
+                <table id="warehouse2Table">
+                    <thead>
+                        <tr>
+                            <th>ID Escaneo</th>
+                            <th>ID Producto</th>
+                            <th>Descripción</th>
+                            <th>Número de Parte</th>
+                            <th>Cliente</th>
+                            <th>Ubicación</th>
+                            <th>Cajas restantes</th>
+                            <th>Fecha Entrada</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="warehouse2Body">
+                        <tr>
+                            <td colspan="9" class="empty-message">No hay productos disponibles en Almacén 2</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section class="history-section">
+            <div class="history-header">
+                <h2>📋 Historial Completo</h2>
+                <button id="refreshHistoryBtn" class="btn btn-secondary">🔄 Actualizar</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ID Producto</th>
+                            <th>Descripción</th>
+                            <th>Cliente</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr>
+                            <td colspan="6" class="empty-message">No hay escaneos registrados</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Dispatch Modal -->
+        <div id="dispatchModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>🚚 Despachar Producto</h3>
+                    <span class="modal-close" id="closeModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="dispatch-info">
+                        <p><strong>ID:</strong> <span id="modalProductId"></span></p>
+                        <p><strong>Producto:</strong> <span id="modalProductName"></span></p>
+                        <p><strong>Entrada:</strong> <span id="modalEntryTime"></span></p>
+                        <p><strong>Ubicación:</strong> <span id="modalLocation"></span></p>
+                        <p><strong>Cajas restantes:</strong> <span id="modalCajasRestantes"></span></p>
+                    </div>
+                    <div class="form-group">
+                        <label>¿Qué deseas despachar?</label>
+                        <div class="dispatch-mode-options">
+                            <label><input type="radio" name="dispatchMode" value="estiba" checked> Estiba completa (todas las cajas)</label>
+                            <label><input type="radio" name="dispatchMode" value="cajas"> Solo algunas cajas</label>
+                        </div>
+                    </div>
+                    <div class="form-group" id="cajasInputGroup" style="display:none;">
+                        <label for="cajasDispatch">Cantidad de cajas a sacar (1 a 4):</label>
+                        <input type="number" id="cajasDispatch" min="1" max="4" step="1" placeholder="Ej. 1, 2, 3, 4">
+                    </div>
+                    <div class="form-group">
+                        <label for="dispatchNotes">Notas (opcional):</label>
+                        <textarea id="dispatchNotes" rows="4" placeholder="Agregar notas sobre el despacho..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancelDispatchBtn" class="btn btn-secondary">Cancelar</button>
+                    <button id="confirmDispatchBtn" class="btn btn-primary">Confirmar Despacho</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="js/scanner.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

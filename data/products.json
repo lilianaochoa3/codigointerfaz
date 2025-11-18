@@ -1,0 +1,38 @@
+[
+  {
+    "ID": "F0204865524PSACYLPSAVAC40",
+    "Número de parte": "204865524",
+    "Provedor": "TMC8L3",
+    "Cantidad por estiba": "40",
+    "Descripción": "MasterCyl+Reservoir Assy",
+    "Cliente": "NOAH3",
+    "Estiba": "Estiba verde",
+    "Datos del provedor": "Transit Jasso",
+    "Editor": "Master Cilinder",
+    "inventario_almacen_1": 110
+  },
+  {
+    "ID": "F0204845580PSACYLPSAVAC40",
+    "Número de parte": "204845580",
+    "Provedor": "TMC8L3",
+    "Cantidad por estiba": "40",
+    "Descripción": "MasterCyl+Reservoir Assy",
+    "Cliente": "NOAH1",
+    "Estiba": "Estiba verde",
+    "Datos del provedor": "Mazda J59",
+    "Editor": "Master Cilinder",
+    "inventario_almacen_1": 58
+  },
+  {
+    "ID": "F0694000319PSACYLPSAVAC40",
+    "Número de parte": "694000319",
+    "Provedor": "TMC8L3",
+    "Cantidad por estiba": "40",
+    "Descripción": "MasterCyl+Reservoir AssyMP",
+    "Cliente": "NOAH1",
+    "Estiba": "Estiba verde",
+    "Datos del provedor": "MP",
+    "Editor": "Master Cilinder",
+    "inventario_almacen_1": 140
+  }
+]
